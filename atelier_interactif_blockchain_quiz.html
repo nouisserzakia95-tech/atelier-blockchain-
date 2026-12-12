@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Atelier interactif — Comprendre la blockchain</title>
+<style>
+:root{--navy:#082b49;--navy2:#10466d;--cyan:#28b8e5;--pale:#eaf8fd;--ink:#18364d;--muted:#667f91;--line:#dce7ee;--green:#16845c;--greenbg:#e9f7f0;--red:#c94452;--redbg:#fff0f1;--gold:#d6a94e}
+*{box-sizing:border-box}body{margin:0;padding:24px;background:linear-gradient(135deg,#061f36,#104b70);font-family:Inter,Segoe UI,Arial,sans-serif;color:var(--ink)}
+.app{max-width:1120px;margin:auto;background:#fff;border-radius:24px;overflow:hidden;box-shadow:0 24px 70px #00172b66}
+header{padding:32px 38px;background:linear-gradient(115deg,var(--navy),var(--navy2));color:#fff;position:relative}
+.kicker{font-size:11px;letter-spacing:2px;text-transform:uppercase;font-weight:850;color:#74dcf7}
+h1{font-size:clamp(27px,4vw,40px);line-height:1.08;margin:12px 0 9px}
+header p{margin:0;color:#d0e4ef;line-height:1.55;max-width:760px;font-size:14px}
+.pill{display:inline-block;margin-top:17px;border:1px solid #70cce8;color:#a7ebff;border-radius:30px;padding:7px 12px;font-size:11px;font-weight:800}
+main{padding:28px 38px 34px}
+.intro{display:grid;grid-template-columns:1.3fr 1fr;gap:14px;margin-bottom:22px}
+.info{border:1px solid var(--line);background:#f8fbfd;border-radius:14px;padding:15px;font-size:13px;line-height:1.5}
+.info strong{color:var(--navy)}
+.info.accent{background:var(--pale);border-color:#c9edf8}
+.section{margin-top:25px}
+.section-title{display:flex;align-items:center;gap:10px;margin-bottom:13px}
+.step{width:29px;height:29px;border-radius:9px;background:var(--cyan);color:#06304a;display:grid;place-items:center;font-weight:900;font-size:13px;flex:none}
+h2{font-size:18px;color:var(--navy);margin:0}
+.hint{font-size:12px;color:var(--muted);margin:4px 0 13px}
+.panel{border:1px solid var(--line);border-radius:16px;padding:17px;background:#fff}
+label{display:block;font-size:12px;font-weight:800;color:#536d80;margin-bottom:7px}
+input{width:100%;padding:11px 12px;border:1.5px solid #cbdbe5;border-radius:9px;font-size:14px;color:var(--ink);outline:none}
+input:focus{border-color:var(--cyan);box-shadow:0 0 0 3px #28b8e522}
+button{border:0;border-radius:9px;padding:11px 15px;font-size:12px;font-weight:850;cursor:pointer;transition:.18s}
+button:hover{transform:translateY(-1px);filter:brightness(.97)}
+.primary{background:var(--cyan);color:#062b43}.dark{background:var(--navy);color:#fff}.light{background:#eaf1f5;color:#34556b}.danger{background:#ffe6e8;color:#a52f3c}
+.row{display:flex;gap:9px;align-items:end;flex-wrap:wrap}.field{flex:1;min-width:220px}
+.chain{display:grid;grid-template-columns:1fr 30px 1fr 30px 1fr;gap:7px;align-items:center}
+.block{border:1.5px solid #b8dcca;background:var(--greenbg);border-radius:13px;padding:13px;min-width:0}
+.block.bad{border-color:#efb4ba;background:var(--redbg)}
+.blocktop{display:flex;justify-content:space-between;align-items:center;gap:5px;margin-bottom:10px}
+.blockname{font-size:14px;font-weight:900;color:var(--navy)}
+.state{font-size:9px;font-weight:900;letter-spacing:.5px;color:var(--green);background:#d2efdf;border-radius:20px;padding:5px 7px}
+.bad .state{color:var(--red);background:#ffdade}
+.datatxt{font-size:12px;min-height:34px;line-height:1.4;color:#34546a;overflow-wrap:anywhere}
+.mini{font-size:9px;color:#71899a;text-transform:uppercase;letter-spacing:.7px;font-weight:850;margin:9px 0 4px}
+.hash{font:11px/1.4 Consolas,monospace;background:#fff;border:1px solid #d9e8df;padding:7px;border-radius:7px;overflow-wrap:anywhere;color:#176a4b}
+.bad .hash{border-color:#f3c8cc;color:#a52f3c}
+.connector{text-align:center;color:var(--green);font-size:24px;font-weight:900}
+.connector.broken{color:var(--red)}
+.note{margin-top:12px;padding:11px 13px;border-radius:10px;font-size:12px;line-height:1.5;background:#f1f6f9;color:#405e72}
+.feedback{margin-top:12px;border-radius:10px;padding:11px 13px;font-size:12px;font-weight:750;line-height:1.45}
+.good{background:var(--greenbg);color:#126b49}.badfeedback{background:var(--redbg);color:#a52d3a}
+.quizq{padding:14px 0;border-bottom:1px solid var(--line)}.quizq:last-child{border:0}
+.quizq p{margin:0 0 9px;font-weight:800;font-size:13px;color:var(--navy)}
+.options{display:grid;gap:7px}.option{display:flex;gap:8px;align-items:center;font-size:12px;color:#36546a;cursor:pointer}.option input{width:auto;accent-color:#139bc7}
+.result{margin-top:14px;padding:15px;border-radius:12px;background:var(--pale);text-align:center;color:var(--navy)}
+.result strong{font-size:25px;display:block;color:#087da7}
+.footer{margin-top:25px;border-top:1px solid var(--line);padding-top:13px;display:flex;justify-content:space-between;gap:10px;color:#8ba0ad;font-size:10px}
+@media(max-width:760px){body{padding:8px}.app{border-radius:15px}header{padding:25px 20px}main{padding:22px 18px}.intro{grid-template-columns:1fr}.chain{grid-template-columns:1fr;gap:8px}.connector{transform:rotate(90deg)}.field{min-width:100%}.row button{flex:1}}
+@media print{body{background:white;padding:0}.app{box-shadow:none;border-radius:0}.controls button{display:none}}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+ <div class="kicker">Atelier pratique · Blockchain</div>
+ <h1>Construis, modifie et vérifie ta mini-blockchain</h1>
+ <p>Un exercice guidé pour découvrir les principes essentiels : données d'un bloc, empreinte (hash), chaînage, modification frauduleuse et preuve de travail simplifiée. Réalise les missions, puis teste tes connaissances avec le quiz.</p>
+ <span class="pill">EXERCICE INTERACTIF · 5 MISSIONS · 5 QUESTIONS</span>
+</header>
+<main>
+ <div class="intro">
+  <div class="info"><strong>Objectif :</strong> comprendre pourquoi chaque bloc référence le hash du bloc précédent et pourquoi modifier un ancien bloc rend la chaîne incohérente.</div>
+  <div class="info accent"><strong>Comment jouer ?</strong><br>Effectue les missions dans l'ordre. Clique sur les boutons et observe les changements de la chaîne.</div>
+ </div>
+
+ <section class="section">
+  <div class="section-title"><span class="step">1</span><h2>Découvrir un bloc</h2></div>
+  <p class="hint">Un bloc contient des données et une empreinte calculée à partir de ces données.</p>
+  <div class="panel">
+   <label for="transaction">Donnée enregistrée dans le bloc 1</label>
+   <div class="row">
+    <div class="field"><input id="transaction" value="Alice paie 50 jetons à Bob" maxlength="80"></div>
+    <button class="primary" id="calc">Calculer l'empreinte</button>
+   </div>
+   <div class="note">Observe : si tu changes un seul caractère, l'empreinte affichée change aussi. Dans cette activité, le hash est volontairement simplifié pour rendre le mécanisme visible ; ce n'est pas SHA-256.</div>
+   <div id="hashFeedback" class="feedback good">Empreinte initiale : <span id="singleHash">en attente</span></div>
+  </div>
+ </section>
+
+ <section class="section">
+  <div class="section-title"><span class="step">2</span><h2>Relier les blocs</h2></div>
+  <p class="hint">Le bloc 2 mémorise le hash du bloc 1. Le bloc 3 mémorise le hash du bloc 2.</p>
+  <div class="chain" aria-label="Chaîne de trois blocs">
+   <article class="block" id="b1"><div class="blocktop"><span class="blockname">BLOC 1</span><span class="state" id="s1">VALIDE</span></div><div class="datatxt" id="d1">Alice paie 50 jetons à Bob</div><div class="mini">Hash du bloc</div><div class="hash" id="h1">—</div></article>
+   <div class="connector" id="c1">➜</div>
+   <article class="block" id="b2"><div class="blocktop"><span class="blockname">BLOC 2</span><span class="state" id="s2">VALIDE</span></div><div class="datatxt">Bob paie 10 jetons à Chloé</div><div class="mini">Previous hash</div><div class="hash" id="p2">—</div><div class="mini">Hash du bloc</div><div class="hash" id="h2">—</div></article>
+   <div class="connector" id="c2">➜</div>
+   <article class="block" id="b3"><div class="blocktop"><span class="blockname">BLOC 3</span><span class="state" id="s3">VALIDE</span></div><div class="datatxt">Chloé paie 5 jetons à Ali</div><div class="mini">Previous hash</div><div class="hash" id="p3">—</div><div class="mini">Hash du bloc</div><div class="hash" id="h3">—</div></article>
+  </div>
+  <div class="row" style="margin-top:13px"><button class="dark" id="build">Construire la chaîne</button><button class="light" id="reset">Réinitialiser l'exercice</button></div>
+  <div id="chainFeedback" class="feedback good">Construis la chaîne pour afficher les empreintes et les liens entre les blocs.</div>
+ </section>
+
+ <section class="section">
+  <div class="section-title"><span class="step">3</span><h2>Mission : tenter une modification frauduleuse</h2></div>
+  <p class="hint">Modifie la donnée du bloc 1, puis vérifie si les blocs suivants reconnaissent encore son empreinte.</p>
+  <div class="panel">
+   <div class="row">
+    <div class="field"><label for="fraud">Nouvelle donnée du bloc 1</label><input id="fraud" value="Alice paie 500 jetons à Bob" maxlength="80"></div>
+    <button class="danger" id="tamper">Modifier le bloc 1</button>
+    <button class="primary" id="verify">Vérifier la chaîne</button>
+   </div>
+   <div id="tamperFeedback" class="feedback" style="background:#f1f6f9;color:#405e72">Mission : essaie de modifier le montant, puis clique sur « Vérifier la chaîne ».</div>
+  </div>
+ </section>
+
+ <section class="section">
+  <div class="section-title"><span class="step">4</span><h2>Bonus : comprendre la preuve de travail</h2></div>
+  <p class="hint">Dans le principe du Proof of Work, on cherche un nonce qui permet d'obtenir un hash respectant une condition. Ici, on utilise un petit défi pédagogique très simplifié.</p>
+  <div class="panel">
+   <div class="row">
+    <div class="field"><label for="powdata">Donnée à protéger</label><input id="powdata" value="Bloc de démonstration"></div>
+    <button class="primary" id="mine">Chercher un nonce</button>
+   </div>
+   <div id="powFeedback" class="feedback good">Défi : trouver un nonce pour lequel l'empreinte simplifiée commence par « 00 ».</div>
+  </div>
+ </section>
+
+ <section class="section">
+  <div class="section-title"><span class="step">5</span><h2>Quiz final — vérifie tes connaissances</h2></div>
+  <p class="hint">Choisis une seule réponse par question, puis clique sur « Corriger le quiz ».</p>
+  <div class="panel" id="quiz">
+   <div class="quizq"><p>1. Que contient un bloc dans notre modèle simplifié ?</p><div class="options"><label class="option"><input type="radio" name="q0" value="0"> Uniquement une date</label><label class="option"><input type="radio" name="q0" value="1"> Des données et une empreinte (hash)</label><label class="option"><input type="radio" name="q0" value="2"> Un mot de passe</label></div></div>
+   <div class="quizq"><p>2. Quel est le rôle du previous hash ?</p><div class="options"><label class="option"><input type="radio" name="q1" value="0"> Relier le bloc au bloc précédent</label><label class="option"><input type="radio" name="q1" value="1"> Chiffrer les données</label><label class="option"><input type="radio" name="q1" value="2"> Supprimer le bloc précédent</label></div></div>
+   <div class="quizq"><p>3. Que se passe-t-il si les données d'un ancien bloc sont modifiées ?</p><div class="options"><label class="option"><input type="radio" name="q2" value="0"> Son hash change et le lien suivant devient incohérent</label><label class="option"><input type="radio" name="q2" value="1"> Rien ne change</label><label class="option"><input type="radio" name="q2" value="2"> Tous les blocs disparaissent</label></div></div>
+   <div class="quizq"><p>4. Dans la preuve de travail, à quoi sert le nonce ?</p><div class="options"><label class="option"><input type="radio" name="q3" value="0"> À nommer le propriétaire</label><label class="option"><input type="radio" name="q3" value="1"> À modifier une valeur pour chercher un hash qui respecte une condition</label><label class="option"><input type="radio" name="q3" value="2"> À remplacer le previous hash</label></div></div>
+   <div class="quizq"><p>5. Le hash utilisé dans cette petite simulation est-il le vrai SHA-256 de Bitcoin ?</p><div class="options"><label class="option"><input type="radio" name="q4" value="0"> Oui, exactement</label><label class="option"><input type="radio" name="q4" value="1"> Non, c'est une empreinte simplifiée pour apprendre</label><label class="option"><input type="radio" name="q4" value="2"> C'est du chiffrement AES</label></div></div>
+   <button class="dark" id="grade">Corriger le quiz</button>
+   <div id="quizResult" aria-live="polite"></div>
+  </div>
+ </section>
+ <div class="footer"><span>Atelier pédagogique — modèle simplifié, non destiné à sécuriser de vraies données.</span><span>BLOCKCHAIN · APPRENDRE EN PRATIQUANT</span></div>
+</main>
+</div>
+<script>
+// Hash jouet déterministe : illustration uniquement, pas un algorithme cryptographique.
+function toyHash(text){
+ let a=2166136261>>>0,b=0x9e3779b9>>>0;
+ for(let i=0;i<text.length;i++){a=Math.imul(a^text.charCodeAt(i),16777619)>>>0;b=Math.imul(b^(text.charCodeAt(i)+i),2246822519)>>>0;}
+ return a.toString(16).padStart(8,"0")+b.toString(16).padStart(8,"0");
+}
+const $=id=>document.getElementById(id);
+const original="Alice paie 50 jetons à Bob";
+const data=[original,"Bob paie 10 jetons à Chloé","Chloé paie 5 jetons à Ali"];
+let hashes=[], built=false, tampered=false;
+function buildChain(){
+ hashes[0]=toyHash(data[0]);hashes[1]=toyHash(data[1]+hashes[0]);hashes[2]=toyHash(data[2]+hashes[1]);
+ $("d1").textContent=data[0];$("h1").textContent=hashes[0];
+ $("p2").textContent=hashes[0];$("h2").textContent=hashes[1];
+ $("p3").textContent=hashes[1];$("h3").textContent=hashes[2];
+ built=true;tampered=false;paint([true,true,true]);
+ $("chainFeedback").className="feedback good";
+ $("chainFeedback").textContent="Chaîne construite : chaque bloc contient le hash du bloc précédent. Les trois blocs sont cohérents.";
+ $("tamperFeedback").className="feedback";$("tamperFeedback").style.background="#f1f6f9";$("tamperFeedback").style.color="#405e72";
+ $("tamperFeedback").textContent="À toi : change la donnée du bloc 1, puis vérifie la chaîne.";
+}
+function paint(states){
+ for(let i=1;i<=3;i++){ $("b"+i).classList.toggle("bad",!states[i-1]);$("s"+i).textContent=states[i-1]?"VALIDE":"INVALIDE"; }
+ $("c1").classList.toggle("broken",!states[0]||!states[1]);$("c2").classList.toggle("broken",!states[1]||!states[2]);
+ $("c1").textContent=(!states[0]||!states[1])?"✕":"➜";$("c2").textContent=(!states[1]||!states[2])?"✕":"➜";
+}
+$("calc").onclick=()=>{$("singleHash").textContent=toyHash($("transaction").value);$("hashFeedback").textContent="Empreinte simplifiée : "+toyHash($("transaction").value);};
+$("build").onclick=buildChain;
+$("reset").onclick=()=>{$("transaction").value=original;$("fraud").value="Alice paie 500 jetons à Bob";$("singleHash").textContent="en attente";buildChain();$("tamperFeedback").textContent="Exercice réinitialisé. Tu peux recommencer.";};
+$("tamper").onclick=()=>{
+ if(!built)buildChain();
+ data[0]=$("fraud").value.trim()||original;
+ $("d1").textContent=data[0];$("h1").textContent=toyHash(data[0]);
+ tampered=data[0]!==original;
+ $("tamperFeedback").className="feedback "+(tampered?"badfeedback":"good");
+ $("tamperFeedback").textContent=tampered?"Donnée modifiée ! Le hash du bloc 1 a changé. Le bloc 2 conserve encore l'ancien previous hash. Clique sur « Vérifier la chaîne ».":"Tu as remis la donnée initiale. Vérifie maintenant la chaîne.";
+};
+$("verify").onclick=()=>{
+ if(!built)buildChain();
+ const expected1=toyHash(data[0]);
+ const expected2=toyHash(data[1]+expected1);
+ const expected3=toyHash(data[2]+expected2);
+ const ok1=$("p2").textContent===expected1;
+ const ok2=$("p3").textContent===expected2;
+ paint([true,ok1,ok1&&ok2]);
+ $("chainFeedback").className="feedback "+(ok1&&ok2?"good":"badfeedback");
+ $("chainFeedback").textContent=ok1&&ok2?"Vérification réussie : les références entre les trois blocs sont cohérentes.":"Alerte : le hash du bloc 1 ne correspond plus au previous hash du bloc 2. Le chaînage est rompu. Les blocs suivants doivent être recalculés pour rétablir la cohérence.";
+ $("tamperFeedback").className="feedback "+(ok1&&ok2?"good":"badfeedback");
+ $("tamperFeedback").textContent=ok1&&ok2?"La chaîne est cohérente.":"Modification détectée : une simple modification change l'empreinte et rend la référence du bloc suivant incorrecte.";
+};
+$("mine").onclick=()=>{
+ const d=$("powdata").value;let nonce=0,h="";
+ while(nonce<1000000){h=toyHash(d+nonce);if(h.startsWith("00"))break;nonce++;}
+ $("powFeedback").className="feedback good";
+ $("powFeedback").textContent=nonce<1000000?"Nonce trouvé : "+nonce+" · Empreinte : "+h+" · Condition « commence par 00 » respectée.":"Aucun nonce trouvé dans la limite testée.";
+};
+$("grade").onclick=()=>{
+ const answers=[1,0,0,1,1],explanations=[
+ "Un bloc regroupe des données et une empreinte qui les identifie.",
+ "Le previous hash conserve la référence cryptographique vers le bloc précédent.",
+ "Modifier les données change le hash et rend la référence enregistrée dans le bloc suivant incorrecte.",
+ "Le nonce varie pendant la recherche d'une empreinte qui respecte la difficulté demandée.",
+ "Cette activité utilise volontairement une fonction simplifiée : elle ne reproduit pas SHA-256 ni le minage réel de Bitcoin."
+ ];
+ let score=0,missing=0,details="";
+ answers.forEach((a,i)=>{const chosen=document.querySelector('input[name="q'+i+'"]:checked');if(!chosen)missing++;else if(Number(chosen.value)===a)score++;});
+ if(missing){$("quizResult").innerHTML='<div class="feedback badfeedback">Réponds aux 5 questions avant de corriger le quiz. Questions restantes : '+missing+'.</div>';return;}
+ answers.forEach((a,i)=>{details+='<p style="text-align:left;font-size:12px;line-height:1.5;margin:8px 0"><strong>Question '+(i+1)+' :</strong> '+(Number(document.querySelector('input[name="q'+i+'"]:checked').value)===a?'✓ Correct. ':'✗ Incorrect. ') +explanations[i]+'</p>';});
+ $("quizResult").innerHTML='<div class="result"><strong>'+score+'/5</strong><b>'+ (score===5?'Excellent !':'Continue à t’entraîner !')+'</b><div style="margin-top:12px">'+details+'</div></div>';
+};
+buildChain();
+</script>
+</body></html>
